@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+/* Design tokens (UIUX §3). Light = "parchment" (default for light system theme), dark = "candle-lit study". */
+:root {
+  --bg: #f7f5f0; --surface: #ffffff; --surface-2: #f0ede4;
+  --border: rgba(166,124,64,0.20); --border-strong: rgba(125,90,38,0.45);
+  --text: #1a2026; --text-muted: #596170;
+  --gold: #7d5a26; --gold-accent: #a67c40; --on-gold: #ffffff;
+  --crimson: #a8434a; --crimson-text: #a8434a;
+  --emerald: #2f6b45; --amber: #8a5a00; --sky: #2f5b8a; --focus: #7d5a26;
+  color-scheme: light;
+}
+.dark {
+  --bg: #0b0d10; --surface: #12151a; --surface-2: #1a2026;
+  --border: rgba(200,170,118,0.15); --border-strong: rgba(200,170,118,0.35);
+  --text: #eaeaea; --text-muted: #9aa3ab;
+  --gold: #c8aa76; --gold-accent: #c8aa76; --on-gold: #0b0d10;
+  --crimson: #c25b5b; --crimson-text: #d98080;
+  --emerald: #7fb38f; --amber: #e0b25a; --sky: #8fb3d9; --focus: #e0b25a;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-ink: var(--text);
+  --color-muted: var(--text-muted);
+  --color-gold: var(--gold);
+  --color-gold-accent: var(--gold-accent);
+  --color-on-gold: var(--on-gold);
+  --color-crimson: var(--crimson);
+  --color-crimson-text: var(--crimson-text);
+  --color-emerald: var(--emerald);
+  --color-amber: var(--amber);
+  --color-sky: var(--sky);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-playfair), Georgia, serif;
+}
+
+html { background: var(--bg); }
+body { background: var(--bg); color: var(--text); font-family: var(--font-sans); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.tabular { font-variant-numeric: tabular-nums; }
+.editor-s { font-size: 15px; line-height: 26px; }
+.editor-m { font-size: 17px; line-height: 30px; }
+.editor-l { font-size: 20px; line-height: 34px; }
+[lang="en"].en-rule { border-left: 2px solid var(--gold-accent); padding-left: .5rem; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.reduced-motion *, .reduced-motion *::before, .reduced-motion *::after { animation: none !important; transition: none !important; }
