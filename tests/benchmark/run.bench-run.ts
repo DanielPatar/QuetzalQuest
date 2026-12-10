@@ -64,7 +64,9 @@ it("benchmark", async () => {
   const detail: string[] = [];
   const raw: Record<string, unknown>[] = [];
   for (const [mi, model] of models.entries()) {
+    let exhausted = false;
     for (const c of cases) {
+      if (exhausted) { addCase(summaries[mi], null, "DAILY_QUOTA", 0, 0); detail.push(`| \`${model}\` | ${c.id} | SKIPPED (daily quota) | — |`); continue; }
       resetBreakerForTests();
       const segments = segmentSentences(c.en_text);
       const t0 = Date.now();
@@ -73,7 +75,10 @@ it("benchmark", async () => {
         input: { indonesian: c.id_text, english_sentences: segments.map((text, idx) => ({ idx, text })), level: c.level },
         check: (v) => { const pv = postValidateEvaluation(v, segments, slugs, countWords(c.en_text)); return pv.ok ? null : pv.reason; },
       });
-      if (!ai.ok && ai.code === "PROVIDER_ERROR") { // most often a free-tier rate limit: wait once and retry
+      if (!ai.ok && ai.detail?.status === 429 && /per day/i.test(ai.detail.message ?? "")) {
+        console.log(`  ${model}: daily free-tier quota reached (${ai.detail.message}). Skipping the rest of this model.`);
+        exhausted = true;
+      } else if (!ai.ok && ai.code === "PROVIDER_ERROR") { // most often a per-minute rate limit: wait once and retry
         console.log(`  ${model} ${c.id}: provider error (HTTP ${ai.detail?.status ?? "?"}: ${ai.detail?.message ?? ""}), waiting 60 s and retrying once`);
         await sleep(60_000);
         resetBreakerForTests();

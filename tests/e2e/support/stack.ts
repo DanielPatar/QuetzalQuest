@@ -27,6 +27,7 @@ const pool = new pg.Pool({ connectionString: db.url, max: 2 });
 type Pending = { email: string; challenge: string; redirectTo: string };
 const pendingCodes = new Map<string, Pending>();
 const mailbox = new Map<string, string>(); // email -> latest magic link
+const otpCodes = new Map<string, string>(); // email -> latest 6-digit code
 const refreshTokens = new Map<string, string>(); // token -> user id
 let geminiMode: "ok" | "fail" | "slow" = "ok";
 let geminiCalls = 0;
@@ -79,7 +80,10 @@ const server = createServer(async (req, res) => {
     if (req.method === "OPTIONS") return send(res, 204);
 
     // --- test control ---
-    if (path === "/__test/mailbox") return send(res, 200, { link: mailbox.get(url.searchParams.get("email") ?? "") ?? null });
+    if (path === "/__test/mailbox") {
+      const e = url.searchParams.get("email") ?? "";
+      return send(res, 200, { link: mailbox.get(e) ?? null, code: otpCodes.get(e) ?? null });
+    }
     if (path === "/__test/gemini") {
       if (req.method === "POST") geminiMode = (await body(req)).mode as typeof geminiMode;
       return send(res, 200, { mode: geminiMode, calls: geminiCalls });
@@ -106,6 +110,7 @@ const server = createServer(async (req, res) => {
       const redirectTo = url.searchParams.get("redirect_to") ?? `${SITE}/auth/callback`;
       pendingCodes.set(code, { email, challenge: String(b.code_challenge ?? ""), redirectTo });
       mailbox.set(email, `${redirectTo}${redirectTo.includes("?") ? "&" : "?"}code=${code}`);
+      otpCodes.set(email, String(Math.floor(100000 + Math.random() * 900000)));
       return send(res, 200, {});
     }
     if (path === "/auth/v1/token" && req.method === "POST") {
@@ -128,6 +133,16 @@ const server = createServer(async (req, res) => {
         return send(res, 200, await session(u));
       }
       return send(res, 400, { msg: "unsupported grant" });
+    }
+    if (path === "/auth/v1/verify" && req.method === "POST") {
+      const b = await body(req);
+      const email = String(b.email ?? "").toLowerCase();
+      if (b.type !== "email" || !otpCodes.has(email) || otpCodes.get(email) !== String(b.token)) {
+        return send(res, 403, { code: 403, error_code: "otp_expired", msg: "Token has expired or is invalid" });
+      }
+      otpCodes.delete(email);
+      const r = await pool.query("insert into auth.users (email) values ($1) on conflict (email) do update set email=excluded.email returning id, email, created_at", [email]);
+      return send(res, 200, await session(r.rows[0]));
     }
     if (path === "/auth/v1/user" && req.method === "GET") {
       const claims = verify(String(req.headers.authorization ?? "").replace(/^Bearer /, ""));

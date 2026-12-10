@@ -11,7 +11,7 @@ export async function signIn(page: Page, request: APIRequestContext, email: stri
   await page.goto("/login");
   await page.getByLabel("Email").fill(email);
   await page.getByRole("button", { name: "Kirim tautan masuk" }).click();
-  await expect(page.getByText("Tautan masuk sudah dikirim")).toBeVisible();
+  await expect(page.getByText(/Tautan masuk dan kode sudah dikirim/)).toBeVisible();
   const { link } = await (await request.get(`${FAKE}/__test/mailbox?email=${encodeURIComponent(email.toLowerCase())}`)).json();
   expect(link).toContain("/auth/callback?");
   await page.goto(link);

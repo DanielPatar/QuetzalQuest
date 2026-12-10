@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { newUser, writeJournal, setGemini } from "./support/helpers";
+import { newUser, writeJournal, setGemini, uniqueEmail, FAKE } from "./support/helpers";
 
 test("user B cannot read, change or delete user A's journal over HTTP (S-09/S-10)", async ({ browser, request }) => {
   await setGemini(request, "ok");
@@ -65,4 +65,19 @@ test("health endpoint reports status without leaking configuration", async ({ pa
   expect(r.status()).toBe(200);
   const text = await r.text();
   expect(text).not.toMatch(/sb_secret|test-only|postgres:\/\//);
+});
+
+test("sign in with the one-time code from the email (scanner-proof, any device)", async ({ page, request }) => {
+  const email = uniqueEmail("otp");
+  await page.goto("/login");
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Kirim tautan masuk" }).click();
+  await expect(page.getByLabel("Kode dari email")).toBeVisible();
+  await page.getByLabel("Kode dari email").fill("000000");
+  await page.getByRole("button", { name: "Masuk dengan kode" }).click();
+  await expect(page.getByText("Kode salah atau sudah kedaluwarsa")).toBeVisible();
+  const { code } = await (await request.get(`${FAKE}/__test/mailbox?email=${encodeURIComponent(email)}`)).json();
+  await page.getByLabel("Kode dari email").fill(code);
+  await page.getByRole("button", { name: "Masuk dengan kode" }).click();
+  await expect(page).toHaveURL(/\/onboarding/);
 });
