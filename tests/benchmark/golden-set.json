@@ -1,0 +1,50 @@
+{
+  "version": "golden.v1",
+  "note": "Synthetic learner journals written for this benchmark (no real user data). 'fix' = groups of acceptable words; the corrected sentence must contain at least one word from every group. 'correct' sentences must come back without grammar_error/word_choice issues. Owner review required before results are used for a decision (DESIGN §7.8).",
+  "cases": [
+    { "id": "T01", "level": "A2", "id_text": "Kemarin saya pergi ke pasar.", "en_text": "Yesterday I go to the market.", "expect": [{ "status": "error", "fix": [["went"]] }] },
+    { "id": "T02", "level": "A2", "id_text": "Tadi pagi ibu saya memasak nasi goreng.", "en_text": "This morning my mother cook fried rice.", "expect": [{ "status": "error", "fix": [["cooked"]] }] },
+    { "id": "T03", "level": "B1", "id_text": "Saya sudah tinggal di Jakarta selama lima tahun.", "en_text": "I live in Jakarta for five years.", "expect": [{ "status": "error", "fix": [["have", "'ve"], ["lived", "living"]] }] },
+    { "id": "T04", "level": "A2", "id_text": "Besok kami akan mengunjungi nenek.", "en_text": "Tomorrow we visit our grandmother.", "expect": [{ "status": "error", "fix": [["will", "are", "'re", "'ll"]] }] },
+    { "id": "T05", "level": "B1", "id_text": "Ketika saya sampai, mereka sedang makan malam.", "en_text": "When I arrived, they eat dinner.", "expect": [{ "status": "error", "fix": [["were", "had"]] }] },
+    { "id": "T06", "level": "A2", "id_text": "Dia tidak suka kopi.", "en_text": "She don't like coffee.", "expect": [{ "status": "error", "fix": [["doesn't", "does"]] }] },
+    { "id": "T07", "level": "A2", "id_text": "Adik saya bermain sepak bola setiap sore.", "en_text": "My brother play football every afternoon.", "expect": [{ "status": "error", "fix": [["plays"]] }] },
+    { "id": "T08", "level": "A2", "id_text": "Teman-teman saya sangat baik.", "en_text": "My friends is very kind.", "expect": [{ "status": "error", "fix": [["are"]] }] },
+    { "id": "T09", "level": "A2", "id_text": "Saya membeli tiga buku kemarin.", "en_text": "I bought three book yesterday.", "expect": [{ "status": "error", "fix": [["books"]] }] },
+    { "id": "T10", "level": "A2", "id_text": "Saya adalah seorang mahasiswa.", "en_text": "I am student.", "expect": [{ "status": "error", "fix": [["a"]] }] },
+    { "id": "T11", "level": "A2", "id_text": "Kami bertemu pada hari Senin.", "en_text": "We met in Monday.", "expect": [{ "status": "error", "fix": [["on"]] }] },
+    { "id": "T12", "level": "B1", "id_text": "Saya tertarik dengan musik klasik.", "en_text": "I am interested with classical music.", "expect": [{ "status": "error", "fix": [["in"]] }] },
+    { "id": "T13", "level": "A2", "id_text": "Dia sudah bangun jam enam.", "en_text": "He has wake up at six.", "expect": [{ "status": "error", "fix": [["woke", "woken"]] }] },
+    { "id": "T14", "level": "B1", "id_text": "Saya bosan karena filmnya membosankan.", "en_text": "I was boring because the movie was boring.", "expect": [{ "status": "error", "fix": [["bored"]] }] },
+    { "id": "T15", "level": "A2", "id_text": "Saya tidak punya banyak uang.", "en_text": "I don't have much moneys.", "expect": [{ "status": "error", "fix": [["money"]] }] },
+    { "id": "T16", "level": "B1", "id_text": "Dia bertanya di mana saya tinggal.", "en_text": "She asked where do I live.", "expect": [{ "status": "error", "fix": [["lived", "live"]] }] },
+    { "id": "T17", "level": "A2", "id_text": "Kemarin hujan sangat deras.", "en_text": "Yesterday the rain is very heavy.", "expect": [{ "status": "error", "fix": [["was"]] }] },
+    { "id": "T18", "level": "B1", "id_text": "Kalau saya punya waktu, saya akan membantu kamu.", "en_text": "If I have time, I help you.", "expect": [{ "status": "error", "fix": [["will", "'ll", "can"]] }] },
+    { "id": "T19", "level": "A2", "id_text": "Saya dan kakak saya pergi ke sekolah.", "en_text": "Me and my sister goes to school.", "expect": [{ "status": "error", "fix": [["go", "went"]] }] },
+    { "id": "T20", "level": "B1", "id_text": "Saya sedang belajar bahasa Inggris sekarang.", "en_text": "I studying English now.", "expect": [{ "status": "error", "fix": [["am", "'m"]] }] },
+
+    { "id": "W01", "level": "B1", "id_text": "Saya membuat kesalahan dalam ujian.", "en_text": "I did a mistake in the exam.", "expect": [{ "status": "error", "fix": [["made"]] }] },
+    { "id": "W02", "level": "B1", "id_text": "Tolong matikan lampunya.", "en_text": "Please die the lamp.", "expect": [{ "status": "error", "fix": [["turn", "switch"]] }] },
+    { "id": "W03", "level": "A2", "id_text": "Saya meminjam buku dari perpustakaan.", "en_text": "I lent a book from the library.", "expect": [{ "status": "error", "fix": [["borrowed"]] }] },
+    { "id": "W04", "level": "B1", "id_text": "Dia mendengarkan musik di kamarnya.", "en_text": "She hears music in her room.", "expect": [{ "status": "error", "fix": [["listens", "listening", "listened"]] }] },
+
+    { "id": "M01", "level": "A2", "id_text": "Saya pergi ke rumah sakit kemarin.", "en_text": "I went to the school yesterday.", "expect_meaning": "mismatch", "expect": [{ "status": "any" }] },
+    { "id": "M02", "level": "A2", "id_text": "Kucing saya berwarna hitam.", "en_text": "My dog is white.", "expect_meaning": "mismatch", "expect": [{ "status": "any" }] },
+    { "id": "M03", "level": "B1", "id_text": "Saya tidak suka makanan pedas.", "en_text": "I really like spicy food.", "expect_meaning": "mismatch", "expect": [{ "status": "any" }] },
+    { "id": "M04", "level": "A2", "id_text": "Kami makan malam bersama keluarga.", "en_text": "We had dinner with our family. Then we watched a movie in the cinema.", "expect_meaning": "mismatch", "expect": [{ "status": "any" }, { "status": "any" }] },
+
+    { "id": "C01", "level": "A2", "id_text": "Saya bangun jam enam pagi.", "en_text": "I wake up at six in the morning.", "expect": [{ "status": "correct" }] },
+    { "id": "C02", "level": "A2", "id_text": "Kemarin saya membaca buku.", "en_text": "yesterday i read a book.", "expect": [{ "status": "correct" }] },
+    { "id": "C03", "level": "B1", "id_text": "Saya sudah menyelesaikan tugas saya.", "en_text": "I have finished my homework.", "expect": [{ "status": "correct" }] },
+    { "id": "C04", "level": "A2", "id_text": "Cuaca hari ini sangat panas.", "en_text": "The weather is very hot today.", "expect": [{ "status": "correct" }] },
+    { "id": "C05", "level": "B1", "id_text": "Saya ingin belajar memasak.", "en_text": "I want to learn how to cook.", "expect": [{ "status": "correct" }] },
+    { "id": "C06", "level": "A2", "id_text": "Ayah saya bekerja di bank.", "en_text": "My father works at a bank.", "expect": [{ "status": "correct" }] },
+    { "id": "C07", "level": "B1", "id_text": "Kalau besok hujan, kami akan tinggal di rumah.", "en_text": "If it rains tomorrow, we will stay at home.", "expect": [{ "status": "correct" }] },
+    { "id": "C08", "level": "A2", "id_text": "Saya punya dua adik.", "en_text": "I have two younger siblings.", "expect": [{ "status": "correct" }] },
+
+    { "id": "X01", "level": "A2", "id_text": "Kemarin saya pergi ke pantai. Air lautnya sangat jernih.", "en_text": "Yesterday I go to the beach. The sea water was very clear.", "expect": [{ "status": "error", "fix": [["went"]] }, { "status": "correct" }] },
+    { "id": "X02", "level": "B1", "id_text": "Saya suka membaca. Setiap malam saya membaca novel.", "en_text": "I like reading. Every night I reads a novel.", "expect": [{ "status": "correct" }, { "status": "error", "fix": [["read"]] }] },
+    { "id": "X03", "level": "A2", "id_text": "Hari ini saya lelah. Saya bekerja sepanjang hari.", "en_text": "Today I am tired. I worked all day.", "expect": [{ "status": "correct" }, { "status": "correct" }] },
+    { "id": "X04", "level": "B1", "id_text": "Minggu lalu saya sakit. Saya tidak masuk sekolah selama tiga hari.", "en_text": "Last week I was sick. I don't go to school for three days.", "expect": [{ "status": "correct" }, { "status": "error", "fix": [["didn't", "did"]] }] }
+  ]
+}

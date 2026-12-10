@@ -23,7 +23,7 @@
 |---|---|---|---|
 | B-1 | No Supabase project credentials | Create staging project, set env vars, apply migrations (DEPLOYMENT §2) | Real Auth, real DB, role-membership check, pooler test |
 | B-2 | No Gemini API key (paid tier) | Create a key on a billing-enabled project, set `GEMINI_API_KEY` | Real AI calls |
-| B-3 | Model choice G-B1 | Run the golden-set benchmark (DESIGN §7.8) with B-2, then set `GEMINI_MODEL_EVAL` / `GEMINI_MODEL_LITE` and `AI_PRICE_TABLE` | AI Quality Gate, EVAL-12 / TUT-02/03/07 model behaviour |
+| B-3 | ~~Model choice G-B1~~ **Decided by owner 2026-12-10: `gemini-3.5-flash-lite` for both `GEMINI_MODEL_EVAL` and `GEMINI_MODEL_LITE`** (free tier, thinking level low). Benchmark golden.v1: 40/40 valid, 100% errors fixed, 0% false alarms, 3/4 meaning mismatches caught, p50 1.6 s. Flash models: 20 req/day free and 12–60 s latency | Owner checks Indonesian explanation quality in the app; re-run `npm run benchmark` when changing model, prompt or tier | AI Quality Gate (first pass done) |
 | B-4 | Google OAuth client | Google Cloud credentials → Supabase provider | ACC-01 Google sign-in |
 | B-5 | Custom SMTP | Supabase SMTP settings | Reliable magic-link delivery |
 | B-6 | Legal texts O-15 | Approve or replace the draft `/privacy` and `/terms` (marked as drafts in the UI) | Public launch |
@@ -46,7 +46,7 @@ These are reversible choices the implementation needed. None is treated as appro
 - Rate limits per bucket (`src/lib/server/limits.ts`) and `AI_DAILY_BUDGET_USD` example value 5.
 - XP table with a daily cap of 400; level = max n with 50·n·(n+1) ≤ XP.
 - Metric gates: accuracy n ≥ 20, tense/skill n ≥ 10; recurring = ≥ 3 errors from ≥ 2 sources in 30 days.
-- Skill taxonomy (56 skills) is a draft (G-B5).
+- Skill taxonomy (55 skills) is a draft (G-B5).
 - Self-correction: 3 attempts, then the correction is shown.
 - Deviations D-1..D-7 in DESIGN §20 (tutor not streamed, metrics in SQL, fixed minute windows, whitespace word count, naturalness not counted as an error).
 - Account deletion reconciled by a daily cron at 03:17 UTC.

@@ -43,6 +43,7 @@
     "test:db": "vitest run --project db",
     "test:e2e": "npm run build:e2e && playwright test",
     "scan-bundle": "node scripts/scan-bundle.mjs",
-    "build:e2e": "NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54398 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_test_only NEXT_PUBLIC_SITE_URL=http://localhost:3100 next build"
+    "build:e2e": "NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54398 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_test_only NEXT_PUBLIC_SITE_URL=http://localhost:3100 next build",
+    "benchmark": "vitest run -c vitest.benchmark.config.ts"
   }
 }

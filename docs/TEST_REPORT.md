@@ -13,11 +13,11 @@
 | Integration | same project (`tests/integration`) | **PASS 40/40** | Services against the real schema + fake Gemini over the SDK fetch seam + fake Auth admin HTTP server: autosave CAS, evaluation lifecycle (idempotency, single flight, lease timeout, late results, invalid output, AI translation rejected, HTML rejected, budget, rate limit, consent), self-correction, hints, vocabulary, practice, tutor grounding, dashboard/progress metrics, import/export, account deletion |
 | Build | `npm run build` | **PASS** | All routes dynamic; proxy (Next 16) active |
 | Bundle secret scan | `npm run scan-bundle` | **PASS** (45 files, 4 test secret values checked) | S-16 / NFR-SEC-06 |
-| E2E | `npm run test:e2e` | **PASS 17/17** (2.6 min) | Chrome against `next start` + GoTrue/Gemini test doubles + embedded Postgres (list below) |
+| E2E | `npm run test:e2e` | **PASS 18/18** (2.4 min, re-run 2026-12-09) | Chrome against `next start` + GoTrue/Gemini test doubles + embedded Postgres (list below) |
 | Accessibility | inside E2E (`@axe-core/playwright`) | **PASS**: 0 serious/critical violations | WCAG 2.1 A/AA rules on 5 public pages and 13 app pages, light and dark |
 | Responsive | inside E2E (Pixel 7 viewport) | **PASS** | No horizontal overflow on 8 pages, bottom navigation works |
 
-Total automated tests: **122** (45 unit + 60 DB/integration + 17 E2E). All were run; none were skipped or weakened to pass.
+Total automated tests: **123** (45 unit + 60 DB/integration + 18 E2E). All were run; none were skipped or weakened to pass.
 
 ### E2E list
 1. Public pages: no serious/critical axe violations.
@@ -37,12 +37,14 @@ Total automated tests: **122** (45 unit + 60 DB/integration + 17 E2E). All were 
 15. Security headers and a different CSP nonce per request.
 16. Health endpoint leaks no configuration.
 17. Mobile layout.
+18. Sign-in with the one-time email code (added 2026-12-09: school mailbox scanners consumed magic links, `otp_expired`).
 
 ## Defects found by the tests and fixed in this delivery
 | # | Found by | Defect | Fix |
 |---|---|---|---|
 | T-1 | Integration | A failed tutor AI call rolled back the learner's message and the `ai_usage` row (throw inside the transaction) | Commit usage + message first, then return the error (`server/tutor.ts`); same pattern fixed in `server/hints.ts` |
 | T-2 | E2E (dead-link crawl) | `/progress` returned 500: `month` used as a bare column alias is a Postgres syntax error | `as month` (`server/insights.ts`) + new integration test that runs every progress query |
+| T-4 | Owner's benchmark preflight on real Gemini (2026-12-10) | HTTP 400 "schema produces a constraint that has too many states": the provider schema carried every length/count limit | Provider gets the shape only; limits stay enforced by Zod + post-validation (`ai/client.ts`, `tests/unit/provider-schema.test.ts`) |
 | T-3 | Dependency review | `pg` was a dev dependency although the server needs it at runtime; two unused packages (`radix-ui`, `recharts`) | Moved / removed |
 
 ## Not run (BLOCKED or out of reach)

@@ -5,7 +5,13 @@ import { env } from "@/lib/env";
 
 export type AiFailure = "TIMEOUT" | "INVALID_OUTPUT" | "SAFETY_BLOCK" | "PROVIDER_ERROR" | "AI_UNAVAILABLE";
 export type AiUsage = { model: string; inputTokens: number; outputTokens: number; thinkingTokens: number | null; latencyMs: number; costUsd: number };
-export type AiResult<T> = { ok: true; data: T; usage: AiUsage; attempts: number } | { ok: false; code: AiFailure; usage: AiUsage; attempts: number };
+/** Provider error detail for diagnostics: HTTP status and a short, key-redacted message. Never contains user text. */
+export type AiErrorDetail = { status?: number; message?: string };
+export type AiResult<T> = { ok: true; data: T; usage: AiUsage; attempts: number } | { ok: false; code: AiFailure; usage: AiUsage; attempts: number; detail?: AiErrorDetail };
+
+function redact(msg: string): string {
+  return msg.replace(/AIza[0-9A-Za-z_-]{10,}/g, "<redacted>").replace(/key=[^&\s"]+/gi, "key=<redacted>").slice(0, 300);
+}
 
 let client: GoogleGenAI | null = null;
 let fetchOverride: typeof fetch | undefined;
@@ -39,11 +45,30 @@ export function estimateCost(model: string, inTok: number, outTok: number): numb
   return (inTok * p.input_per_m + outTok * p.output_per_m) / 1_000_000;
 }
 
+// Length/count/range limits make Gemini's constrained decoder exceed its state budget
+// ("schema produces a constraint that has too many states", HTTP 400, seen 2026-12-10 on real Gemini).
+// The provider gets the SHAPE only (types, enums, required, nullability); every limit is still enforced
+// by the full Zod schema + post-validation on our side before anything is stored or shown.
+const DROPPED_KEYWORDS = new Set(["$schema", "minLength", "maxLength", "minItems", "maxItems", "minimum", "maximum",
+  "exclusiveMinimum", "exclusiveMaximum", "pattern", "format", "default", "additionalProperties"]);
+
+function stripConstraints(node: unknown): unknown {
+  if (Array.isArray(node)) return node.map(stripConstraints);
+  if (!node || typeof node !== "object") return node;
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(node)) {
+    if (k === "properties" && v && typeof v === "object") {
+      // property NAMES (e.g. rule.pattern) are data, not keywords: keep every key, strip inside each value
+      out[k] = Object.fromEntries(Object.entries(v).map(([name, sub]) => [name, stripConstraints(sub)]));
+    } else if (!DROPPED_KEYWORDS.has(k)) out[k] = stripConstraints(v);
+  }
+  return out;
+}
+
 /** JSON Schema for the provider, derived from the Zod schema (single source of truth, DESIGN §7.3). */
 export function toProviderSchema(schema: z.ZodType): Record<string, unknown> {
   const js = z.toJSONSchema(schema, { target: "draft-2020-12", unrepresentable: "any" }) as Record<string, unknown>;
-  delete js.$schema;
-  return js;
+  return stripConstraints(js) as Record<string, unknown>;
 }
 
 type Call<T> = {
@@ -52,6 +77,8 @@ type Call<T> = {
   input: unknown;             // JSON envelope; serialised as data, never concatenated into instructions
   schema: z.ZodType<T>;
   timeoutMs: number;
+  /** Overrides GEMINI_THINKING_LEVEL for this call (benchmark use). */
+  thinkingLevel?: "minimal" | "low" | "medium" | "high" | "provider-default";
   /** Extra deterministic checks; return an error string to reject. */
   check?: (v: T) => string | null;
 };
@@ -64,6 +91,7 @@ export async function generateJson<T>(c: Call<T>): Promise<AiResult<T>> {
   const usage: AiUsage = { model: c.model, inputTokens: 0, outputTokens: 0, thinkingTokens: null, latencyMs: 0, costUsd: 0 };
   if (Date.now() < openUntil) return { ok: false, code: "AI_UNAVAILABLE", usage, attempts: 0 };
   const providerSchema = toProviderSchema(c.schema);
+  const thinking = c.thinkingLevel ?? env().GEMINI_THINKING_LEVEL;
   const started = Date.now();
   const deadline = started + c.timeoutMs;
   let note = "";
@@ -71,6 +99,7 @@ export async function generateJson<T>(c: Call<T>): Promise<AiResult<T>> {
   let transientRetried = false;
   let invalidRetried = false;
   let lastCode: AiFailure = "PROVIDER_ERROR";
+  let detail: AiErrorDetail | undefined;
 
   while (Date.now() < deadline) {
     attempts++;
@@ -82,6 +111,7 @@ export async function generateJson<T>(c: Call<T>): Promise<AiResult<T>> {
           system_instruction: c.system,
           input: JSON.stringify({ data: c.input, ...(note ? { previous_output_problem: note } : {}) }),
           store: false,
+          ...(thinking !== "provider-default" ? { generation_config: { thinking_level: thinking } } : {}),
           response_format: { type: "text", mime_type: "application/json", schema: providerSchema },
         } as never,
         { timeout_ms: remaining, retries: { strategy: "none" }, signal: AbortSignal.timeout(remaining) },
@@ -111,6 +141,7 @@ export async function generateJson<T>(c: Call<T>): Promise<AiResult<T>> {
     } catch (e) {
       const status = (e as { status?: number; statusCode?: number }).status ?? (e as { statusCode?: number }).statusCode;
       const name = (e as Error).name;
+      detail = { status, message: redact(String((e as Error).message ?? e)) };
       const timedOut = name === "TimeoutError" || name === "AbortError" || Date.now() >= deadline;
       lastCode = timedOut ? "TIMEOUT" : "PROVIDER_ERROR";
       const transient = timedOut || status === undefined || status === 429 || (status >= 500 && status < 600);
@@ -123,5 +154,5 @@ export async function generateJson<T>(c: Call<T>): Promise<AiResult<T>> {
   if (Date.now() >= deadline && lastCode === "PROVIDER_ERROR") lastCode = "TIMEOUT";
   usage.latencyMs = Date.now() - started;
   usage.costUsd = estimateCost(c.model, usage.inputTokens, usage.outputTokens + (usage.thinkingTokens ?? 0));
-  return { ok: false, code: lastCode, usage, attempts };
+  return { ok: false, code: lastCode, usage, attempts, ...(detail ? { detail } : {}) };
 }

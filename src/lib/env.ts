@@ -21,6 +21,9 @@ const serverSchema = z.object({
   GEMINI_MODEL_EVAL: z.string().regex(/^[a-z0-9.\-]+$/),
   GEMINI_MODEL_LITE: z.string().regex(/^[a-z0-9.\-]+$/),
   GEMINI_BASE_URL: z.url().optional(),
+  // Thinking depth for every AI call. "provider-default" sends nothing (the model's own default, which was
+  // ~20-45 s per call on Flash models in the 2026-12-10 benchmark preflight). Applied default: low.
+  GEMINI_THINKING_LEVEL: z.enum(["minimal", "low", "medium", "high", "provider-default"]).default("low"),
   AI_DAILY_BUDGET_USD: z.coerce.number().positive(),
   AI_PRICE_TABLE: z.string().transform((s, ctx) => {
     try {

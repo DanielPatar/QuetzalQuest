@@ -14,6 +14,7 @@
 | `GEMINI_API_KEY` | **Server secret** | Yes | Google AI Studio → API keys, on a **billing-enabled** project (DESIGN §9.5: the free tier may use data for product improvement) | `src/lib/ai/client.ts`, sent as the `x-goog-api-key` header, never in a URL | Set a spend cap in Google Cloud as a second guard |
 | `GEMINI_MODEL_EVAL` | Server | Yes | Model ID chosen after the benchmark (decision G-B1, DESIGN §7.8) | Journal evaluation, tutor | No default on purpose: a retired model must fail loudly (audit F5) |
 | `GEMINI_MODEL_LITE` | Server | Yes | Model ID chosen after the benchmark | Hints, self-check, vocabulary enrichment, practice generation/grading | Same as above |
+| `GEMINI_THINKING_LEVEL` | Server | No (default `low`) | — | Every Gemini call (`generation_config.thinking_level`) | `provider-default` omits it. The 2026-12-10 preflight took 19–43 s per call on Flash models with the provider default, longer than the app's 45 s evaluation timeout on real journals |
 | `GEMINI_BASE_URL` | Server | **No** (test only) | — | E2E test double | Leave unset in every real environment |
 | `AI_DAILY_BUDGET_USD` | Server | Yes | Your decision (default proposal: 5) | Global daily AI spend stop (`assertBudget`) | When reached, AI features return a clear "limit reached" message |
 | `AI_PRICE_TABLE` | Server | Yes | Google's current Gemini pricing page, USD per 1M tokens, one entry per model ID above | Cost estimate stored in `ai_usage` | JSON. Wrong prices make the budget guard inaccurate, so re-check when changing models |

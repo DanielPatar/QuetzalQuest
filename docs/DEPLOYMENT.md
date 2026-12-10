@@ -25,8 +25,8 @@ The new app replaces the vanilla app. In the real repository:
 2. **Data API.** In Project Settings → Data API, remove `public` from *Exposed schemas* (or disable the Data API). The app does not use it, and the migrations already revoke table privileges from `anon` (DESIGN §6.3).
 3. **Role check (⚠️ verify once):** run `select pg_has_role('postgres','authenticated','member');` in the SQL editor. It must return `true`, because `withUser` runs `set local role authenticated` so RLS applies. If it returns `false`, stop and report: the data-access layer depends on it.
 4. **Auth.**
-   - URL Configuration: Site URL = `NEXT_PUBLIC_SITE_URL`. Redirect URLs: `https://<prod-domain>/auth/callback` and, for previews, `https://*-<team>.vercel.app/auth/callback`.
-   - Email: enable magic link. Configure **custom SMTP** before inviting real users (the built-in sender is rate-limited and meant for testing).
+   - URL Configuration: Site URL = `NEXT_PUBLIC_SITE_URL`. Redirect URLs: `https://<prod-domain>/**`, for previews `https://*-<team>.vercel.app/**`, and for local development `http://localhost:3000/**`. The `/**` pattern is needed because the app adds `?next=…` to `/auth/callback`.
+   - Email: enable magic link. In **Authentication → Emails → Templates**, add the one-time code to both *Magic Link* and *Confirm signup* templates, e.g. `<p>Kode masuk: <strong>{{ .Token }}</strong></p>`. The login page accepts this code, which survives email link scanners and works across devices. Configure **custom SMTP** before inviting real users (the built-in sender is rate-limited and meant for testing).
    - Google: create an OAuth client (authorised redirect URI = `https://<project-ref>.supabase.co/auth/v1/callback`), then enable the Google provider with its ID and secret.
 5. **Backups.** Check the plan's backup schedule. Run the restore drill (§6) once before launch.
 

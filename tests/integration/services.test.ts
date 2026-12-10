@@ -141,6 +141,7 @@ describe("evaluation lifecycle (EVAL, DESIGN §7.10)", () => {
     const c = fake.calls[0];
     expect(c.url).toMatch(/\/v1\/interactions$/);
     expect(c.body.store).toBe(false);
+    expect(c.body.generation_config).toEqual({ thinking_level: "low" }); // GEMINI_THINKING_LEVEL default
     expect(c.body.model).toBe("fake-eval-model");
     expect(c.headers["x-goog-api-key"]).toBe("test-only-gemini-key");
     expect(c.url).not.toContain("key=");
